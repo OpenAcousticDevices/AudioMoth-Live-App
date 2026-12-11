@@ -15,7 +15,7 @@ const electronDebug = require('electron-debug');
 
 const path = require('path');
 
-let mainWindow, aboutWindow, gainWindow;
+let mainWindow, aboutWindow, microphoneSettingsWindow;
 
 const iconLocation = (process.platform === 'linux') ? '/build/icon.png' : '/build/icon.ico';
 const standardWindowSettings = {
@@ -80,20 +80,20 @@ function generateSettings (width, height, title) {
 
 }
 
-function openGainWindow () {
+function openMicrophoneSettingsWindow () {
 
-    if (gainWindow) {
+    if (microphoneSettingsWindow) {
 
-        gainWindow.webContents.send('get-settings');
+        microphoneSettingsWindow.webContents.send('get-settings');
 
-        gainWindow.show();
+        microphoneSettingsWindow.show();
 
         return;
 
     }
 
     let windowWidth = 448;
-    const windowHeight = 140;
+    const windowHeight = 180;
 
     if (process.platform === 'linux') {
 
@@ -105,38 +105,38 @@ function openGainWindow () {
 
     }
 
-    const settings = generateSettings(windowWidth, windowHeight, 'AudioMoth USB Microphone Gain');
-    gainWindow = new BrowserWindow(settings);
+    const settings = generateSettings(windowWidth, windowHeight, 'AudioMoth Gain And Microphone Settings');
+    microphoneSettingsWindow = new BrowserWindow(settings);
 
-    gainWindow.setMenu(null);
-    gainWindow.loadFile('gain.html');
+    microphoneSettingsWindow.setMenu(null);
+    microphoneSettingsWindow.loadFile('aumSettings.html');
 
-    gainWindow.setFullScreenable(false);
+    microphoneSettingsWindow.setFullScreenable(false);
 
-    require('@electron/remote/main').enable(gainWindow.webContents);
+    require('@electron/remote/main').enable(microphoneSettingsWindow.webContents);
 
     if (!app.isPackaged) {
 
-        electronDebug.openDevTools(gainWindow);
+        electronDebug.openDevTools(microphoneSettingsWindow);
 
     }
 
-    gainWindow.on('close', (e) => {
+    microphoneSettingsWindow.on('close', (e) => {
 
         e.preventDefault();
 
-        gainWindow.hide();
+        microphoneSettingsWindow.hide();
 
     });
 
-    gainWindow.webContents.on('dom-ready', () => {
+    microphoneSettingsWindow.webContents.on('dom-ready', () => {
 
         mainWindow.webContents.send('poll-night-mode');
-        gainWindow.webContents.send('is-simulating', isSimulating);
+        microphoneSettingsWindow.webContents.send('is-simulating', isSimulating);
 
         setTimeout(() => {
 
-            gainWindow.show();
+            microphoneSettingsWindow.show();
 
         }, 100);
 
@@ -144,9 +144,9 @@ function openGainWindow () {
 
     ipcMain.on('night-mode-poll-reply', (e, nightMode) => {
 
-        if (gainWindow) {
+        if (microphoneSettingsWindow) {
 
-            gainWindow.webContents.send('night-mode', nightMode);
+            microphoneSettingsWindow.webContents.send('night-mode', nightMode);
 
         }
 
@@ -232,9 +232,9 @@ function toggleNightMode () {
 
     }
 
-    if (gainWindow) {
+    if (microphoneSettingsWindow) {
 
-        gainWindow.webContents.send('night-mode');
+        microphoneSettingsWindow.webContents.send('night-mode');
 
     }
 
@@ -317,9 +317,9 @@ const createWindow = () => {
         }, {
             type: 'separator'
         }, {
-            label: 'Show AudioMoth Gain Controls',
+            label: 'Show Gain and Microphone Settings',
             accelerator: 'CommandOrControl+G',
-            click: openGainWindow
+            click: openMicrophoneSettingsWindow
         }, {
             type: 'separator'
         }, {
@@ -556,9 +556,9 @@ const createWindow = () => {
 
     ipcMain.on('redraw', () => {
 
-        if (gainWindow) {
+        if (microphoneSettingsWindow) {
 
-            gainWindow.webContents.send('get-settings');
+            microphoneSettingsWindow.webContents.send('get-settings');
 
         }
 
@@ -568,9 +568,9 @@ const createWindow = () => {
 
         isSimulating = is;
 
-        if (gainWindow) {
+        if (microphoneSettingsWindow) {
 
-            gainWindow.webContents.send('is-simulating', isSimulating);
+            microphoneSettingsWindow.webContents.send('is-simulating', isSimulating);
 
         }
 

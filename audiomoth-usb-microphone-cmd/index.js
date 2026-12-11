@@ -113,6 +113,22 @@ exports.update = (gain, isLowRange, callback) => {
 
 };
 
+exports.microphone = (callback) => {
+
+    const cmd = command + 'microphone';
+
+    writeToDevice(cmd, callback);
+
+};
+
+exports.setMicrophone = (useExternal, callback) => {
+
+    const cmd = command + 'microphone ' + (useExternal ? 'ext' : 'int');
+
+    writeToDevice(cmd, callback);
+
+};
+
 exports.restore = (callback) => {
 
     const cmd = command + 'restore';
